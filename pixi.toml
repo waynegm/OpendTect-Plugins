@@ -5,7 +5,11 @@ platforms = ["linux-64", "win-64"]
 version = "2026"
 description = "Pixi setup to build WMPlugins for OpendTect v2026"
 
-[activation.env]
+[target.win-64.activation.env]
+OpendTect_DIR = "C:/Users/wayne/OpendTect_Free/2026"
+OD_BINARY_BASEDIR = "$OpendTect_DIR"
+
+[target.linux-64.activation.env]
 OpendTect_DIR = "/opt/seismic/OpendTect_rc/2026"
 OD_BINARY_BASEDIR = "$OpendTect_DIR"
 
