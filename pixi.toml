@@ -14,21 +14,22 @@ cmake = "<4.0"
 git = "*"
 ninja = "*"
 eigen = "*"
-geotiff = "*"
-libtiff= "*"
 nanoflann = "*"
 nlohmann_json = "*"
-sqlite = "==3.51.1"
+proj = "9.8.*"
+sqlite = "3.53.*"
 
 [target.win-64.dependencies]
 vs2022_win-64 = ">=19.44"
 zlib = "1.3.*"
+7zip = "*"
 
 [target.linux-64.dependencies]
 gxx = "<13.4"
 binutils = "*"
 glib = "*"
 sysroot_linux-64 = "*"
+zip = "*"
 
 #[tasks.clone]
 # git clone the OpendTect main branch
@@ -61,30 +62,27 @@ cmd = [
 ]
 
 [target.linux-64.tasks.externals]
-cmd = [
-    "cmake",
-    "-G", "Ninja Multi-Config",
-    "-S", "./externals",
-    "-B", "./build_pixi/externals",
-    "-D", "EXTERNALS_INSTALL_DIR=./build_pixi/externals-install",
-    "-D", "CMAKE_PREFIX_PATH=$CONDA_PREFIX",
-    "&&",
-    "cmake",
-    "--build", "./build_pixi/externals",
-    "--config", "Release"
-]
+cmd = """
+cmake -G "Ninja Multi-Config" \
+    -S ./externals \
+    -B ./build_pixi/externals \
+    -DEXTERNALS_INSTALL_DIR=./build_pixi/externals-install \
+    -DCMAKE_PREFIX_PATH="$CONDA_PREFIX" \
+&& cmake --build ./build_pixi/externals --config Release
+"""
 
 [target.linux-64.tasks.config]
 depends-on = ["externals"]
-cmd = [
-    "cmake",
-    "-G", "Ninja Multi-Config",
-    "-S", "./",
-    "-B", "./build_pixi",
-    "-D", "OpendTect_DIR=$OpendTect_DIR",
-    "-D", "CMAKE_INSTALL_PREFIX=./inst/2026",
-    "-D", "CMAKE_PREFIX_PATH=$CONDA_PREFIX"
-]
+cmd = """
+cmake -G "Ninja Multi-Config" \
+    -S ./ \
+    -B ./build_pixi \
+    -DOpendTect_DIR="$OpendTect_DIR" \
+    -DCMAKE_INSTALL_PREFIX="./inst/2026" \
+    -DCMAKE_PREFIX_PATH="$CONDA_PREFIX" \
+    -DCMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH=OFF \
+    -DCMAKE_FIND_USE_CMAKE_SYSTEM_PATH=OFF
+"""
 
 [tasks.build-dev]
 cmd = [
@@ -122,9 +120,26 @@ env = {OD_USER_PLUGIN_DIR="./inst/2026", QT_QPA_PLATFORM="xcb"}
 cmd = "gdb $OpendTect_DIR/bin/lux64/Debug/od_main"
 env = {OD_USER_PLUGIN_DIR="./inst/2026", QT_QPA_PLATFORM="xcb"}
 
+[target.linux-64.tasks.package]
+depends-on = ["build"]
+cmd = """
+rm -f inst/wmplugins_lux64.zip \
+&& cd inst \
+&& zip -r -y -q wmplugins_lux64.zip 2026 \
+    -x '*/__pycache__/*' '*/__pycache__'
+"""
+
 [target.win-64.tasks.release]
 cmd = "$OpendTect_DIR/bin/win64/Release/od_main.exe"
 env = {OD_USER_PLUGIN_DIR="./inst/2026"}
+
+[target.win-64.tasks.package]
+depends-on = ["build"]
+cmd = """
+rm -f inst/wmplugins_win64.zip \
+&& cd inst \
+&& 7z a -tzip -bso0 -bsp0 wmplugins_win64.zip 2026 "-xr!__pycache__"
+"""
 
 [environments.wmpy]
 no-default-feature = true

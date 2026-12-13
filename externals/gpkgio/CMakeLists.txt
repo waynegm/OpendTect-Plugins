@@ -12,6 +12,7 @@ ExternalProject_Add(
      gpkgio
      GIT_REPOSITORY	https://github.com/waynegm/gpkg_io.git
      PREFIX		gpkgio
+     LIST_SEPARATOR	|
      CMAKE_ARGS		"${CMAKE_ARGS}"
 )
 

@@ -1,5 +1,8 @@
 # OpendTect Plugins Release Notes
 
+## Release 2026.2
+- build libtiff and geotiff as externals to with no external codec dependencies
+
 ## Release 2026.1
 - transition to **pixi** build system
 - rebuild against OpendTect 2026 API

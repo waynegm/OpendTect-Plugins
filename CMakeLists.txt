@@ -7,7 +7,7 @@
 
 
 cmake_minimum_required (VERSION 3.20)
-project(OpendTect_Plugins VERSION 2026.1)
+project(OpendTect_Plugins VERSION 2026.2)
 
 if ( POLICY CMP0144 )
     cmake_policy( SET CMP0144 NEW )
@@ -26,7 +26,9 @@ configure_file(wmplugins_version.h.in wmplugins_version.h)
 file (WRITE "${CMAKE_SOURCE_DIR}/VERSION.txt" ${CMAKE_PROJECT_VERSION})
 
 set(EXTERNALS_INSTALL_DIR "${CMAKE_BINARY_DIR}/externals-install" CACHE PATH "External dependencies install prefix")
-list(APPEND CMAKE_PREFIX_PATH "${EXTERNALS_INSTALL_DIR}")
+# Put our own external builds in front of $CONDA_PREFIX so the codec-free
+# libtiff/libgeotiff built in externals/ win over conda's (and the system's).
+list(PREPEND CMAKE_PREFIX_PATH "${EXTERNALS_INSTALL_DIR}")
 foreach(_pfx IN LISTS CMAKE_PREFIX_PATH)
     if(EXISTS "${_pfx}/include")
         include_directories(SYSTEM "${_pfx}/include")

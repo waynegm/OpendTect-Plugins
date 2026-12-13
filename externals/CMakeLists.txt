@@ -5,9 +5,15 @@ set(EXTERNALS_INSTALL_DIR "${CMAKE_BINARY_DIR}/externals-install" CACHE PATH "Ex
 
 macro( add_cmake_args )
 
+    # Sub-builds must search the already-built externals before the conda env
+    # (conda's proj-config does find_dependency(TIFF), which would otherwise
+    # pick up the system libtiff).  '|' avoids splitting the CMAKE_ARGS list;
+    # each ExternalProject converts it back via LIST_SEPARATOR.
+    set( _externals_prefix "${EXTERNALS_INSTALL_DIR}|${CMAKE_PREFIX_PATH}" )
+
     list( APPEND CMAKE_ARGS
 	"-DCMAKE_INSTALL_PREFIX:PATH=${EXTERNALS_INSTALL_DIR}"
-	"-DCMAKE_PREFIX_PATH:PATH=${CMAKE_PREFIX_PATH}"
+	"-DCMAKE_PREFIX_PATH:PATH=${_externals_prefix}"
 	"-DCMAKE_INSTALL_INCLUDEDIR:PATH=${EXTERNALS_INSTALL_DIR}/include"
 	"-DCMAKE_TOOLCHAIN_FILE:PATH=${CMAKE_TOOLCHAIN_FILE}"
 	"-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
@@ -21,6 +27,8 @@ macro( add_cmake_args )
 
 endmacro(add_cmake_args)
 
+add_subdirectory(libtiff)
+add_subdirectory(geotiff)
 add_subdirectory(gpkgio)
 
 
