@@ -2,6 +2,8 @@
 
 ## Release 2026.2
 - build libtiff and geotiff as externals to with no external codec dependencies
+- link libtiff and libgeotiff statically so the Geopackage/Geotiff export plugin
+  has no DLL dependencies in `OD_USER_PLUGIN_DIR` that Windows cannot resolve
 
 ## Release 2026.1
 - transition to **pixi** build system

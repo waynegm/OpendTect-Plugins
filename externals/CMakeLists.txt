@@ -28,10 +28,14 @@ macro( add_cmake_args )
 endmacro(add_cmake_args)
 
 #-- codec-free libtiff ---------------------------------------------------------
+# Static: the plugin directory of a user install is not on the Windows DLL
+# search path, so any *.dll dependency shipped next to the plugin cannot be
+# resolved at load time.  Linking these in removes the load-time dependency.
 set( CMAKE_ARGS "" )
 add_cmake_args()
 list(APPEND CMAKE_ARGS
-    "-DBUILD_SHARED_LIBS:option=ON"
+    "-DBUILD_SHARED_LIBS:option=OFF"
+    "-DCMAKE_POSITION_INDEPENDENT_CODE:bool=ON"
     "-Dtiff-tools:option=OFF"
     "-Dtiff-tests:option=OFF"
     "-Dtiff-contrib:option=OFF"
@@ -64,13 +68,11 @@ ExternalProject_Add(
 set( CMAKE_ARGS "" )
 add_cmake_args()
 list(APPEND CMAKE_ARGS
-    "-DBUILD_SHARED_LIBS:option=ON"
+    "-DBUILD_SHARED_LIBS:option=OFF"
+    "-DCMAKE_POSITION_INDEPENDENT_CODE:bool=ON"
     "-DTIFF_DIR:path=${EXTERNALS_INSTALL_DIR}/lib/cmake/tiff"
     "-DWITH_UTILITIES:BOOL=OFF"
     "-DCMAKE_FIND_USE_CMAKE_SYSTEM_PATH=OFF"
-    # Look for libtiff (and proj) next to this library first, so the staged
-    # codec-free libtiff wins over conda's/system's one at runtime.
-    "-DCMAKE_INSTALL_RPATH=$ORIGIN"
     )
 
 ExternalProject_Add(

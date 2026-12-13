@@ -11,7 +11,6 @@
 #include "uiioobjseldlg.h"
 #include "uiioobjselgrp.h"
 #include "ptrman.h"
-#include "uilistbox.h"
 #include "callback.h"
 
 WMLib::uiPolygonParSel::uiPolygonParSel( uiParent* p, const uiString& caption, bool multisel )
@@ -71,13 +70,13 @@ void WMLib::uiPolygonParSel::doDlg( CallBacker* )
     uiIOObjSelDlg::Setup sdsu( tr("Select Polygons") );
     sdsu.multisel( multisel_ );
     uiIOObjSelDlg dlg( this, sdsu, *ctio );
-    dlg.selGrp()->getListField()->setChosen( selpolygonnms_ );
+    dlg.selGrp()->setChosen( selpolygonnms_ );
     if ( !dlg.go() ) return;
 
     selpolygonnms_.erase();
     selpolygonids_.erase();
     uiIOObjSelGrp* selgrp = dlg.selGrp();
-    selgrp->getListField()->getChosen( selpolygonnms_ );
+    selgrp->getChosen( selpolygonnms_ );
     for ( int idx=0; idx<selpolygonnms_.size(); idx++ )
         selpolygonids_ += selgrp->chosenID(idx);
 

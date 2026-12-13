@@ -4,8 +4,12 @@
 # them for OpendTect's runtime-lib staging. Include from a plugin CMakeLists
 # before OD_INIT_MODULE(); it consumes EXTERNALS_INSTALL_DIR (set by the
 # top-level CMakeLists) and provides:
-#   WM_TIFF_LIB : imported target to link for TIFF
+#   WM_TIFF_LIB    : imported target to link for TIFF
+#   WM_GEOTIFF_LIB : imported target to link for GeoTIFF
 #
+# libtiff and libgeotiff are built statically in externals/: a plugin installed
+# in OD_USER_PLUGIN_DIR cannot resolve DLL dependencies that sit next to it,
+# because that directory is not on the Windows DLL search path.
 # Everything is optional where possible and prefers the externals/ builds
 # (codec-free libtiff/libgeotiff, gpkg_io) over conda/system equivalents.
 
@@ -36,9 +40,11 @@ if ( TARGET TIFF::TIFF AND NOT TARGET TIFF::tiff )
 endif()
 
 # Link the real imported library (not an interface alias) so OpendTect can
-# stage its soname into the plugin directory.
+# stage its soname into the plugin directory.  Static builds are simply linked
+# in, so there is nothing to stage.
 get_target_property( _tiff_type TIFF::tiff TYPE )
-if ( _tiff_type STREQUAL "SHARED_LIBRARY" OR _tiff_type STREQUAL "UNKNOWN_LIBRARY" )
+if ( _tiff_type STREQUAL "SHARED_LIBRARY" OR _tiff_type STREQUAL "UNKNOWN_LIBRARY"
+     OR _tiff_type STREQUAL "STATIC_LIBRARY" )
     set( WM_TIFF_LIB TIFF::tiff )
 elseif ( TARGET TIFF::TIFF )
     set( WM_TIFF_LIB TIFF::TIFF )
@@ -57,6 +63,14 @@ endif()
 if ( NOT GeoTIFF_FOUND )
     set( GeoTIFF_ROOT "" CACHE PATH "GeoTIFF directory" )
     find_package( GeoTIFF REQUIRED )
+endif()
+
+# GeoTIFF's config exports GeoTIFF_SHARED_LIBRARIES only for a shared build;
+# a static build sets GeoTIFF_LIBRARIES (and pulls in PROJ) instead.
+if ( GeoTIFF_LIBRARIES )
+    set( WM_GEOTIFF_LIB ${GeoTIFF_LIBRARIES} )
+elseif ( TARGET GeoTIFF::GeoTIFF )
+    set( WM_GEOTIFF_LIB GeoTIFF::GeoTIFF )
 endif()
 find_package( gpkg QUIET GLOBAL )
 if ( NOT TARGET gpkgio::gpkg_ext )
