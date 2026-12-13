@@ -1,18 +1,6 @@
-if ( POLICY CMP0169 )
-    cmake_policy( SET CMP0169 OLD )
-endif()
-include(FetchContent)
-FetchContent_Declare(
-    mba_lib
-    GIT_REPOSITORY https://github.com/ddemidov/mba
-    GIT_TAG        0.3
-)
-FetchContent_GetProperties(mba_lib)
-if(NOT mba_lib_POPULATED)
-    FetchContent_Populate(mba_lib)
-endif()
-
-include_directories(SYSTEM "${mba_lib_SOURCE_DIR}")
+# mba (https://github.com/ddemidov/mba, v0.3) is a vendored, header-only
+# library: plugins/wm_include/mba/mba.hpp, already on the global SYSTEM
+# include path.
 
 SET(OD_MODULE_DEPS uiODMain uiWGMHelp)
 
@@ -28,8 +16,10 @@ SET(OD_MODULE_SOURCES
     uigrid2d3dhorizonpi.cc
     uiinputgrp.cc
     uigridgrp.cc )
-    
-add_definitions( -DNDEBUG )
+
+# NDEBUG only for non-Debug configs: keeps assertions alive in Debug builds
+# (mba uses assert() internally).
+add_compile_definitions( $<$<NOT:$<CONFIG:Debug>>:NDEBUG> )
 
 SET( OD_PLUGIN_ALO_EXEC ${OD_MAIN_EXEC} )
 OD_INIT_MODULE()

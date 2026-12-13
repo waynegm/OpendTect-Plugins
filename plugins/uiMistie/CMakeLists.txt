@@ -5,9 +5,11 @@ function(make_includable input_file output_file)
     file(WRITE ${output_file} "${content}")
 endfunction(make_includable)
 
-if(${CMAKE_CURRENT_SOURCE_DIR}/mistie_report_template.in IS_NEWER_THAN ${CMAKE_CURRENT_SOURCE_DIR}/mistie_report.h)
-    make_includable(${CMAKE_CURRENT_SOURCE_DIR}/mistie_report_template.in ${CMAKE_CURRENT_SOURCE_DIR}/mistie_report.h)
-endif()
+# Generate into the build tree (regenerated on every configure; it is tiny)
+# so the source tree stays pristine and never serves a stale copy.
+make_includable(${CMAKE_CURRENT_SOURCE_DIR}/mistie_report_template.in
+                ${CMAKE_CURRENT_BINARY_DIR}/mistie_report.h)
+include_directories(${CMAKE_CURRENT_BINARY_DIR})
 
 set(OD_MODULE_NAME uiMistie)
 set(OD_IS_PLUGIN yes )

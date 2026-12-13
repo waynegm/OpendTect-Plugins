@@ -1,0 +1,62 @@
+{
+    "version": 3,
+    "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+    "configurePresets": [
+	{
+	    "name": "externals-base",
+	    "hidden": true,
+	    "binaryDir": "${sourceDir}/build_pixi/externals",
+	    "cacheVariables": {
+		"OD_EXTERNALS_ONLY": "ON",
+		"EXTERNALS_INSTALL_DIR": "${sourceDir}/build_pixi/externals-install"
+	    }
+	},
+	{
+	    "name": "externals",
+	    "inherits": "externals-base",
+	    "displayName": "WMPlugins externals (Ninja Multi-Config)",
+	    "description": "Codec-free libtiff/libgeotiff and gpkgio built into build_pixi/externals-install",
+	    "generator": "Ninja Multi-Config",
+	    "cacheVariables": { "CMAKE_PREFIX_PATH": "$env{CONDA_PREFIX}" },
+	    "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+	},
+	{
+	    "name": "externals-win64",
+	    "inherits": "externals-base",
+	    "displayName": "WMPlugins externals (Visual Studio 2022)",
+	    "description": "Codec-free libtiff/libgeotiff and gpkgio built into build_pixi/externals-install",
+	    "generator": "Visual Studio 17 2022",
+	    "cacheVariables": { "CMAKE_PREFIX_PATH": "$env{CONDA_PREFIX}/Library" },
+	    "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+	},
+	{
+	    "name": "config-base",
+	    "hidden": true,
+	    "binaryDir": "${sourceDir}/build_pixi",
+	    "cacheVariables": {
+		"OpendTect_DIR": "$env{OpendTect_DIR}",
+		"CMAKE_INSTALL_PREFIX": "${sourceDir}/inst/2026",
+		"CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH": "OFF",
+		"CMAKE_FIND_USE_CMAKE_SYSTEM_PATH": "OFF"
+	    }
+	},
+	{
+	    "name": "config",
+	    "inherits": "config-base",
+	    "displayName": "WMPlugins (Ninja Multi-Config)",
+	    "description": "Main plugin build; requires pixi activation for OpendTect_DIR and CONDA_PREFIX",
+	    "generator": "Ninja Multi-Config",
+	    "cacheVariables": { "CMAKE_PREFIX_PATH": "$env{CONDA_PREFIX}" },
+	    "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+	},
+	{
+	    "name": "config-win64",
+	    "inherits": "config-base",
+	    "displayName": "WMPlugins (Visual Studio 2022)",
+	    "description": "Main plugin build; requires pixi activation for OpendTect_DIR and CONDA_PREFIX",
+	    "generator": "Visual Studio 17 2022",
+	    "cacheVariables": { "CMAKE_PREFIX_PATH": "$env{CONDA_PREFIX}/Library" },
+	    "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+	}
+    ]
+}

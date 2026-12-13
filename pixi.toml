@@ -7,11 +7,9 @@ description = "Pixi setup to build WMPlugins for OpendTect v2026"
 
 [target.win-64.activation.env]
 OpendTect_DIR = "C:/Users/wayne/OpendTect_Free/2026"
-OD_BINARY_BASEDIR = "$OpendTect_DIR"
 
 [target.linux-64.activation.env]
 OpendTect_DIR = "/opt/seismic/OpendTect_rc/2026"
-OD_BINARY_BASEDIR = "$OpendTect_DIR"
 
 [dependencies]
 cmake = "<4.0"
@@ -39,76 +37,31 @@ zip = "*"
 # git clone the OpendTect main branch
 #cmd = "git clone -b main --depth 1 https://github.com/OpendTect/OpendTect.git"
 
+# All CMake invocations live in CMakePresets.json; these tasks just pick the
+# preset for the current platform and chain the steps.
 [target.win-64.tasks.externals]
-cmd = [
-    "cmake",
-    "-G", "Visual Studio 17 2022",
-    "-S", "./externals",
-    "-B", "./build_pixi/externals",
-    "-D", "EXTERNALS_INSTALL_DIR=./build_pixi/externals-install",
-    "-D", "CMAKE_PREFIX_PATH=$CONDA_PREFIX/Library",
-    "&&",
-    "cmake",
-    "--build", "./build_pixi/externals",
-    "--config", "Release"
-]
+cmd = "cmake --preset externals-win64 && cmake --build ./build_pixi/externals --config Release"
 
 [target.win-64.tasks.config]
 depends-on = ["externals"]
-cmd = [
-    "cmake",
-    "-G", "Visual Studio 17 2022",
-    "-S", "./",
-    "-B", "./build_pixi",
-    "-D", "OpendTect_DIR=$OpendTect_DIR",
-    "-D", "CMAKE_INSTALL_PREFIX=./inst/2026",
-    "-D", "CMAKE_PREFIX_PATH=$CONDA_PREFIX/Library",
-]
+cmd = "cmake --preset config-win64"
 
 [target.linux-64.tasks.externals]
-cmd = """
-cmake -G "Ninja Multi-Config" \
-    -S ./externals \
-    -B ./build_pixi/externals \
-    -DEXTERNALS_INSTALL_DIR=./build_pixi/externals-install \
-    -DCMAKE_PREFIX_PATH="$CONDA_PREFIX" \
-&& cmake --build ./build_pixi/externals --config Release
-"""
+cmd = "cmake --preset externals && cmake --build ./build_pixi/externals --config Release"
 
 [target.linux-64.tasks.config]
 depends-on = ["externals"]
-cmd = """
-cmake -G "Ninja Multi-Config" \
-    -S ./ \
-    -B ./build_pixi \
-    -DOpendTect_DIR="$OpendTect_DIR" \
-    -DCMAKE_INSTALL_PREFIX="./inst/2026" \
-    -DCMAKE_PREFIX_PATH="$CONDA_PREFIX" \
-    -DCMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH=OFF \
-    -DCMAKE_FIND_USE_CMAKE_SYSTEM_PATH=OFF
-"""
+cmd = "cmake --preset config"
 
-[tasks.build-dev]
-cmd = [
-    "cmake",
-    "--build", "./build_pixi",
-    "--config", "Debug",
-    "&&",
-    "cmake",
-    "--install", "./build_pixi",
-    "--config", "Debug"
-]
+[tasks._build]
+args = [{ arg = "cfg", default = "Release" }]
+cmd = "cmake --build ./build_pixi --config {{ cfg }} && cmake --install ./build_pixi --config {{ cfg }}"
 
 [tasks.build]
-cmd = [
-    "cmake",
-    "--build", "./build_pixi",
-    "--config", "Release",
-    "&&",
-    "cmake",
-    "--install", "./build_pixi",
-    "--config", "Release"
-]
+depends-on = [{ task = "_build", args = ["Release"] }]
+
+[tasks.build-dev]
+depends-on = [{ task = "_build", args = ["Debug"] }]
 
 [tasks.clean]
 cmd = ["cmake", "-E", "remove_directory", "build_pixi"]
@@ -161,7 +114,9 @@ dependencies = {
 solve-group = "shared"
 
 [environments.wmpy.activation.env]
-PYTHONPATH = "$PIXI_PROJECT_ROOT/inst/bin/python"
+# Tests run against the sources in bin/python (the installed copy under
+# inst/2026 only appears after `pixi run build`).
+PYTHONPATH = "$PIXI_PROJECT_ROOT/bin/python"
 
 [environments.wmpy.tasks]
 python = {cmd="python"}

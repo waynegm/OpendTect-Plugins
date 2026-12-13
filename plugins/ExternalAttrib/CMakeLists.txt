@@ -13,5 +13,4 @@ SET(OD_MODULE_SOURCES
 	externalattribpi.cc
 	externalattrib.cc)
 SET( OD_PLUGIN_ALO_EXEC ${OD_ATTRIB_EXECS} )
-list(APPEND CMAKE_MODULE_PATH "CMakeModules")
 OD_INIT_MODULE()

@@ -1,8 +1,6 @@
 #_______________________Pmake___________________________________________________
 #
-#	Makefile : 	Tutorial plugin
-# 	Jan 2012	A.H. Bril
-#	RCS :		$Id: CMakeLists.txt 29756 2013-05-13 11:31:35Z ranojay.sen@dgbes.com $
+#	Makefile : 	WMPlugins — OpendTect plugin suite
 #_______________________________________________________________________________
 
 
@@ -15,6 +13,16 @@ endif()
 
 if ( POLICY CMP0177 )
     cmake_policy( SET CMP0177 NEW )
+endif()
+
+#-- Externals super-build -------------------------------------------------------
+# The `externals` presets in CMakePresets.json configure only the externals/
+# dependencies: CMake presets always use this file's directory as the source
+# tree, so the super-build is entered through this flag rather than a -S point.
+option( OD_EXTERNALS_ONLY "Configure only the externals/ super-build" OFF )
+if ( OD_EXTERNALS_ONLY )
+    add_subdirectory( externals )
+    return()
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -36,16 +44,10 @@ foreach(_pfx IN LISTS CMAKE_PREFIX_PATH)
 endforeach()
 include_directories(SYSTEM plugins/wm_include "${PROJECT_BINARY_DIR}")
 
-#Setup output directory
-option ( OD_BUILD_LOCAL "Build in local directory" OFF )
-
 #Find OpendTect
 list(APPEND CMAKE_MODULE_PATH "${OpendTect_DIR}/CMakeModules")
-include(CMakePrintHelpers)
-cmake_print_variables(CMAKE_MODULE_PATH)
 find_package( OpendTect )
 get_filename_component( OpendTect_DIR "${OpendTect_DIR}" REALPATH )
-get_filename_component( OD_BINARY_BASEDIR "${OD_BINARY_BASEDIR}" REALPATH )
 
 #Setup the modules
 set ( PLUGINS uiWGMHelp
@@ -61,43 +63,20 @@ set ( PLUGINS uiWGMHelp
             ExternalAttrib uiExternalAttrib
             GradientAttrib uiGradientAttrib
             LocalAttrib uiLocalAttrib
-#            VMDAttrib uiVMDAttrib
             EFDAttrib uiEFDAttrib )
 OD_ADD_MODULES( plugins ${PLUGINS} )
 
-#Add the plugins
-foreach ( plugin ${PLUGINS} )
-    get_filename_component( OD_${plugin}_RUNTIMEPATH "${OD_${PLUGIN}_RUNTIMEPATH}" REALPATH CACHE )
-    list( APPEND RUNTIMEPATH ${OD_${plugin}_RUNTIMEPATH} )
-endforeach()
-
-list ( APPEND RUNTIMEPATH ${OpendTect_DIR}/${OD_EXEC_OUTPUT_RELPATH} )
-list ( APPEND RUNTIMEPATH ${OD_BINARY_BASEDIR}/${OD_EXEC_OUTPUT_RELPATH} )
-list ( REMOVE_DUPLICATES RUNTIMEPATH )
-
-if( OD_CREATE_LAUNCHERS )
-	set ( OD_LAUNCHERS od_main od_process_attrib od_process_volume )
-    set ( ENV{DTECT_BINDIR} "${OpendTect_DIR}/${OD_EXEC_OUTPUT_RELPATH}" )
-    foreach ( LAUNCHER ${OD_LAUNCHERS} )
-	add_custom_target( ${LAUNCHER} ALL )
-	create_target_launcher( ${LAUNCHER}
-	    COMMAND "${LAUNCHER}${OD_EXECUTABLE_EXTENSION}"
-	    RUNTIME_LIBRARY_DIRS "${RUNTIMEPATH}"
-	    ENVIRONMENT
-	    DTECT_APPL=${OpendTect_DIR}
-	    WORK=${OpendTect_DIR} )
-    endforeach()
-endif( OD_CREATE_LAUNCHERS )
-
 OD_WRITE_ALOFILES( ${CMAKE_CURRENT_BINARY_DIR} )
 
-install(FILES LICENSE.txt DESTINATION ${CMAKE_INSTALL_PREFIX} RENAME wmplugin_LICENSE.txt)
-install(FILES CHANGES.MD DESTINATION ${CMAKE_INSTALL_PREFIX}/doc/ReleaseInfo RENAME RELEASE.wmplugins.txt)
-#install(DIRECTORY data DESTINATION ${CMAKE_INSTALL_PREFIX})
+# OD's own macros install the module libraries; these rules add the docs,
+# version info and the ExternalAttrib python scripts. Destinations are
+# relative to CMAKE_INSTALL_PREFIX so `cmake --install --prefix` still works.
+install(FILES LICENSE.txt DESTINATION . RENAME wmplugin_LICENSE.txt)
+install(FILES CHANGES.MD DESTINATION doc/ReleaseInfo RENAME RELEASE.wmplugins.txt)
 if( ${OD_PLFSUBDIR} STREQUAL "win64" )
-    install(FILES VERSION.txt DESTINATION ${CMAKE_INSTALL_PREFIX}/relinfo RENAME ver.wmplugins_win64.txt)
-    install(DIRECTORY ${OpendTect_Plugins_BINARY_DIR}/bin/${OD_PLFSUBDIR} DESTINATION ${CMAKE_INSTALL_PREFIX}/bin/ )
+    install(FILES VERSION.txt DESTINATION relinfo RENAME ver.wmplugins_win64.txt)
+    install(DIRECTORY ${OpendTect_Plugins_BINARY_DIR}/bin/${OD_PLFSUBDIR} DESTINATION bin/ )
 elseif( ${OD_PLFSUBDIR} STREQUAL "lux64" )
-    install(FILES VERSION.txt DESTINATION ${CMAKE_INSTALL_PREFIX}/relinfo RENAME ver.wmplugins_lux64.txt)
+    install(FILES VERSION.txt DESTINATION relinfo RENAME ver.wmplugins_lux64.txt)
 endif()
-install(DIRECTORY ${CMAKE_SOURCE_DIR}/bin/python DESTINATION ${CMAKE_INSTALL_PREFIX}/bin/ PATTERN "__pycache__" EXCLUDE)
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/bin/python DESTINATION bin/ PATTERN "__pycache__" EXCLUDE)
